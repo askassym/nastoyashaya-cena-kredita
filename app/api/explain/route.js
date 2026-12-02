@@ -2,7 +2,10 @@
 // Ключ GEMINI_API_KEY живёт только на сервере (Vercel → Settings → Environment Variables).
 // Gemini получает ГОТОВЫЕ цифры из lib/calc.js и только объясняет их. Он ничего не считает.
 
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+
+// Vercel: даём функции до 60 сек (Gemini иногда думает долго)
+export const maxDuration = 60;
 
 const schema = {
   type: 'OBJECT',
@@ -76,10 +79,13 @@ ${table}`;
           contents: [{ role: 'user', parts: [{ text: prompt }] }],
           generationConfig: { responseMimeType: 'application/json', responseSchema: schema, temperature: 0.3 },
         }),
-        signal: AbortSignal.timeout(25000),
+        signal: AbortSignal.timeout(45000),
       }
     );
-    if (!res.ok) throw new Error(`Gemini ${res.status}`);
+    if (!res.ok) {
+      const detail = await res.text().catch(() => '');
+      throw new Error(`Gemini ${res.status}: ${detail.slice(0, 300)}`);
+    }
     const data = await res.json();
     const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
     const parsed = JSON.parse(text);
