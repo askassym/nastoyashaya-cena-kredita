@@ -32,6 +32,7 @@
 - `paymentSchedule`: помесячно проценты, основной долг, остаток. Тест: остаток в конце = 0, сумма основного долга = сумме кредита.
 
 ## Шаг 8. Деплой
-- [ ] GitHub (публичный, без .env.local)
-- [ ] Cloudflare (OpenNext) + секрет GEMINI_API_KEY, NEXT_PUBLIC_FEEDBACK_URL при сборке
+- [x] GitHub: https://github.com/askassym/nastoyashaya-cena-kredita (публичный, без .env.local)
+- [ ] Vercel + GEMINI_API_KEY, NEXT_PUBLIC_FEEDBACK_URL
+- [x] Google Form с отзывами опубликована, ссылка в кнопке «Оставить отзыв»
 - [ ] Проверка с телефона

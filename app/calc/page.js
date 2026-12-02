@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { compareOffers, paymentSchedule } from '../../lib/calc.js';
 
-const FEEDBACK_URL = process.env.NEXT_PUBLIC_FEEDBACK_URL || '#';
+const FEEDBACK_URL = process.env.NEXT_PUBLIC_FEEDBACK_URL || 'https://docs.google.com/forms/d/e/1FAIpQLSf6smsqD8pRU0O__mFfQUwlJvbp_ng3dkaS5f304fJLcYrEVw/viewform';
 
 const emptyOffer = (i) => ({
   name: `Предложение ${i + 1}`,

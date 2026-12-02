@@ -1,5 +1,5 @@
 // /api/explain — единственное место, где вызывается Gemini.
-// Ключ GEMINI_API_KEY живёт только на сервере (Cloudflare → секрет GEMINI_API_KEY).
+// Ключ GEMINI_API_KEY живёт только на сервере (Vercel → Settings → Environment Variables).
 // Gemini получает ГОТОВЫЕ цифры из lib/calc.js и только объясняет их. Он ничего не считает.
 
 const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';

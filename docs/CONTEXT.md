@@ -25,19 +25,15 @@
 - [x] Весь код MVP: калькулятор, таблица, /api/explain, лендинг, функция 3, кнопка отзыва
 - [x] `npm test`: 7 тестов проходят (5 кейсов из Excel + валидация + график)
 - [x] README, BUILD_LOG.md, docs/DATABASE_SCHEMA.md
+- [x] Google Form отзывов опубликована: https://docs.google.com/forms/d/e/1FAIpQLSf6smsqD8pRU0O__mFfQUwlJvbp_ng3dkaS5f304fJLcYrEVw/viewform
 - [x] Etap4_TestPlan.xlsx (у Касыма): тест-кейсы в Excel, Test Plan, Tester Database, вопросы формы
 
-Не проверено: `npm install`, `next build` и деплой на Cloudflare (в песочнице не было интернета). Сделай это первым.
+Не проверено: `npm install` и `next build` локально (в песочнице не было интернета). Сделай это первым.
 
 ## TODO для Claude Code (по порядку)
 1. `npm install && npm run build` — починить, если что-то не собирается. `npm test` должен проходить.
-2. Создать публичный репо `nastoyashaya-cena-kredita` на GitHub и запушить (без `.env.local`).
-3. Деплой на **Cloudflare** (не Vercel — так решил Касым). Использовать адаптер OpenNext (`@opennextjs/cloudflare`) по его актуальной документации, Cloudflare Workers + `wrangler`, флаг `nodejs_compat`.
-   - `GEMINI_API_KEY` — секрет (`wrangler secret put GEMINI_API_KEY` или Dashboard → Settings → Variables and Secrets), НЕ в `wrangler.jsonc`.
-   - `GEMINI_MODEL` — обычная переменная.
-   - `NEXT_PUBLIC_FEEDBACK_URL` подставляется при СБОРКЕ: задать в `.env` перед `build`/в настройках сборки, иначе кнопка отзыва будет вести на `#`.
-   - Убедиться, что `/api/explain` работает на Workers (fetch к Gemini, AbortSignal.timeout).
-   - В RoadMap ментора стоит Vercel (*.vercel.app, Vercel Analytics в KPI) — Касым согласует замену с ментором. Вместо Vercel Analytics — Cloudflare Web Analytics.
+2. [x] Репо создано: https://github.com/askassym/nastoyashaya-cena-kredita
+3. Деплой на Vercel (решено). Репо подключено к Vercel; Касым вставляет `GEMINI_API_KEY` сам в Vercel → Settings → Environment Variables. Включить Vercel Analytics для KPI.
 4. Проверить вживую: экран 375px, Slow 3G, Gemini без ключа → цифры всё равно видны.
 5. Когда Касым даст 3 реальных предложения — заменить кейсы A, B, C в `tests/calc.test.js` (ожидаемые числа берутся из Excel, не из кода!).
 6. Каждый шаг коротко дописывать в BUILD_LOG.md (что сделал → что сломалось → как починил).
