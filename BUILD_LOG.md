@@ -33,6 +33,9 @@
 
 ## Шаг 8. Деплой
 - [x] GitHub: https://github.com/askassym/nastoyashaya-cena-kredita (публичный, без .env.local)
-- [ ] Vercel + GEMINI_API_KEY, NEXT_PUBLIC_FEEDBACK_URL
+- [x] Vercel: https://nastoyashaya-cena-kredita.vercel.app — `next build` прошёл с первого раза
+- [x] Проверка на живом сайте: кейс A (переплата 54 000 ₸, 23,7%) и кейс B (134 453 ₸, 26,8%) совпали с Excel; график платежей гасится до 0
+- [x] Без ключа Gemini: «Объяснение сейчас недоступно», цифры остаются (сценарий Test Plan «Gemini не ответил»)
+- [ ] GEMINI_API_KEY вставить в Vercel → Settings → Environment Variables (Касым) и сделать Redeploy
 - [x] Google Form с отзывами опубликована, ссылка в кнопке «Оставить отзыв»
 - [ ] Проверка с телефона
