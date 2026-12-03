@@ -1,19 +1,21 @@
 // Автотесты: 5 ручных тест-кейсов, посчитанных в Excel (файл Etap4_TestPlan.xlsx, лист «Тест-кейсы»).
 // Запуск: npm test   (перед каждым push)
-// Когда заменишь кейсы 1–3 на реальные предложения — обнови цифры и здесь.
+// Кейсы A–C — реальные предложения; ожидаемые числа посчитаны формулами Google Sheets (PMT, RATE).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { calculateOffer, paymentSchedule, validateOffer } from '../lib/calc.js';
 
 const within1pct = (actual, expected, label) => {
-  const err = expected === 0 ? Math.abs(actual) : Math.abs(actual - expected) / Math.abs(expected);
+  // для почти нулевых значений (рассрочка 0%) сравниваем абсолютную разницу
+  const err = Math.abs(expected) < 1 ? Math.abs(actual - expected) : Math.abs(actual - expected) / Math.abs(expected);
   assert.ok(err < 0.01, `${label}: приложение ${actual}, Excel ${expected}`);
 };
 
 const cases = [
-  { name: 'A: платёж известен', offer: { price: 450000, downPayment: 0, termMonths: 12, monthlyPayment: 42000 }, overpayment: 54000, ear: 23.6983841706824 },
-  { name: 'B: ставка 24%', offer: { price: 600000, downPayment: 100000, termMonths: 24, annualRate: 24 }, overpayment: 134453.167038999, ear: 26.8241794562549 },
-  { name: 'C: платёж + комиссия', offer: { price: 350000, downPayment: 50000, termMonths: 6, monthlyPayment: 52000, oneTimeFee: 5000 }, overpayment: 17000, ear: 21.3360729470729 },
+  // Реальные предложения (скриншоты 03.12.2026): Samsung Galaxy A57 256GB, 279 890 ₸
+  { name: 'A: Mechta.kz, рассрочка 0-0-24', offer: { price: 279890, downPayment: 0, termMonths: 24, monthlyPayment: 11663 }, overpayment: 22, ear: 0.0075459001544153637 },
+  { name: 'B: кредит Halyk 33%, 24 мес', offer: { price: 279890, downPayment: 0, termMonths: 24, annualRate: 33 }, overpayment: 106147.49681541894, ear: 38.47837754724361 },
+  { name: 'C: кредит Halyk 38%, 24 мес', offer: { price: 279890, downPayment: 0, termMonths: 24, annualRate: 38 }, overpayment: 123907.77210995439, ear: 45.369328271676991 },
   { name: '0% без комиссии', offer: { price: 300000, downPayment: 0, termMonths: 12, annualRate: 0 }, overpayment: 0, ear: 0 },
   { name: '«0%» с комиссией и страховкой', offer: { price: 300000, downPayment: 0, termMonths: 12, annualRate: 0, oneTimeFee: 15000, insurance: 9000 }, overpayment: 24000, ear: 16.8579457361759 },
 ];

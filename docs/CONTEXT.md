@@ -35,7 +35,7 @@
 2. [x] Репо создано: https://github.com/askassym/nastoyashaya-cena-kredita
 3. Деплой на Vercel (решено). Репо подключено к Vercel; Касым вставляет `GEMINI_API_KEY` сам в Vercel → Settings → Environment Variables. Включить Vercel Analytics для KPI.
 4. Проверить вживую: экран 375px, Slow 3G, Gemini без ключа → цифры всё равно видны.
-5. Когда Касым даст 3 реальных предложения — заменить кейсы A, B, C в `tests/calc.test.js` (ожидаемые числа берутся из Excel, не из кода!).
+5. [x] Кейсы A–C заменены на реальные (Mechta 0-0-24, Halyk 33% и 38%), скриншоты в `docs/offers/`.
 6. Каждый шаг коротко дописывать в BUILD_LOG.md (что сделал → что сломалось → как починил).
 
 ## Дальше (Этап 5, до 09.12)
