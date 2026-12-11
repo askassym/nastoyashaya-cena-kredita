@@ -49,7 +49,7 @@ export async function POST(req) {
   const table = results
     .map(
       (r, i) =>
-        `${i + 1}. «${String(r.name || `Предложение ${i + 1}`).slice(0, 40)}»: цена ${fmt(r.price)} ₸, первый взнос ${fmt(r.downPayment)} ₸, ` +
+        `${i + 1}. «${String(r.name || `Предложение ${i + 1}`).slice(0, 40)}»: цена ${fmt(r.price)} ₸, первый взнос ${fmt(r.downPayment)} ₸, сумма кредита ${fmt(r.loan)} ₸, ` +
         `срок ${r.termMonths} мес, платёж ${fmt(r.monthlyTotal)} ₸/мес, разовая комиссия ${fmt(r.oneTimeFee)} ₸, страховка ${fmt(r.insurance)} ₸, ` +
         `итого заплатит ${fmt(r.totalPaid)} ₸, переплата ${fmt(r.overpayment)} ₸ (${pct(r.overpaymentPct)} от цены), ` +
         `эффективная годовая ставка ${pct(r.effectiveAnnualRate)}`

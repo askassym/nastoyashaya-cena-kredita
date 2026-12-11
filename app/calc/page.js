@@ -152,13 +152,19 @@ export default function CalcPage() {
                   </thead>
                   <tbody>
                     <tr><td>Цена</td>{validResults.map((r) => <td key={r.name}>{money(r.price)}</td>)}</tr>
+                    <tr><td>Первый взнос</td>{validResults.map((r) => <td key={r.name}>{money(r.downPayment)}</td>)}</tr>
+                    <tr><td>Сумма кредита <small>(цена − взнос)</small></td>{validResults.map((r) => <td key={r.name}>{money(r.loan)}</td>)}</tr>
                     <tr><td>Платёж в месяц</td>{validResults.map((r) => <td key={r.name}>{money(r.monthlyTotal)}</td>)}</tr>
-                    <tr><td>Итого заплатите</td>{validResults.map((r) => <td key={r.name}>{money(r.totalPaid)}</td>)}</tr>
-                    <tr className="hl"><td>Переплата</td>{validResults.map((r) => <td key={r.name}>{money(r.overpayment)} <small>({pct(r.overpaymentPct)})</small></td>)}</tr>
+                    <tr><td>Итого заплатите <small>(с учётом взноса)</small></td>{validResults.map((r) => <td key={r.name}>{money(r.totalPaid)}</td>)}</tr>
+                    <tr className="hl"><td>Переплата</td>{validResults.map((r) => <td key={r.name}>{money(r.overpayment)}<br /><small>{pct(r.overpaymentPctOfLoan)} от суммы кредита</small></td>)}</tr>
                     <tr className="hl"><td>Эффективная ставка в год</td>{validResults.map((r) => <td key={r.name}>{pct(r.effectiveAnnualRate)}</td>)}</tr>
                   </tbody>
                 </table>
               </div>
+              <p className="muted">
+                Переплата = всё, что заплатите (взнос + платежи + комиссии) − цена товара. Первый взнос уменьшает сумму кредита, поэтому
+                переплата меньше. Эффективная ставка от взноса не зависит: это «цена денег», которые вы берёте в долг.
+              </p>
               {validResults.length > 1 && <p className="muted">Зелёным отмечено предложение с наименьшей переплатой.</p>}
 
               <h3>График платежей</h3>

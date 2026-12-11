@@ -29,6 +29,15 @@ for (const c of cases) {
   });
 }
 
+test('Первый взнос: уменьшает сумму кредита и переплату, ставка не меняется (отзыв тестера)', () => {
+  const withDown = calculateOffer({ price: 279890, downPayment: 50000, termMonths: 24, annualRate: 38 });
+  const noDown = calculateOffer({ price: 279890, downPayment: 0, termMonths: 24, annualRate: 38 });
+  assert.equal(withDown.loan, 229890);
+  assert.ok(withDown.overpayment < noDown.overpayment);
+  assert.ok(Math.abs(withDown.effectiveAnnualRate - noDown.effectiveAnnualRate) < 1e-6);
+  assert.ok(Math.abs(withDown.overpaymentPctOfLoan - (withDown.overpayment / 229890) * 100) < 1e-9);
+});
+
 test('Пустое поле и отрицательные числа дают ошибки, а не NaN', () => {
   assert.ok(validateOffer({ price: '', termMonths: 12, annualRate: 10 }).length > 0);
   assert.ok(validateOffer({ price: 100000, downPayment: -1000, termMonths: 0, annualRate: 10 }).length >= 2);
