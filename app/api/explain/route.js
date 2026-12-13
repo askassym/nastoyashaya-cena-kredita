@@ -10,17 +10,17 @@ export const maxDuration = 60;
 const schema = {
   type: 'OBJECT',
   properties: {
-    summary: { type: 'STRING', description: '2–3 предложения: главный вывод сравнения' },
+    summary: { type: 'STRING', description: '1–2 коротких предложения: какое предложение дешевле и на сколько тенге' },
     offers: {
       type: 'ARRAY',
       items: {
         type: 'OBJECT',
-        properties: { name: { type: 'STRING' }, comment: { type: 'STRING' } },
+        properties: { name: { type: 'STRING' }, comment: { type: 'STRING', description: 'одно предложение, до 20 слов' } },
         required: ['name', 'comment'],
       },
     },
-    warnings: { type: 'ARRAY', items: { type: 'STRING' }, description: 'на что обратить внимание' },
-    questions: { type: 'ARRAY', items: { type: 'STRING' }, description: '3–5 вопросов продавцу или банку' },
+    warnings: { type: 'ARRAY', items: { type: 'STRING' }, description: '0–2 конкретных предупреждения про ЭТИ предложения; пусто, если нечего сказать' },
+    questions: { type: 'ARRAY', items: { type: 'STRING' }, description: 'ровно 3 вопроса продавцу или банку, по этим условиям' },
   },
   required: ['summary', 'offers', 'warnings', 'questions'],
 };
@@ -64,7 +64,13 @@ export async function POST(req) {
 - Не оценивай банки и магазины по названию. Сравнивай предложения, а не компании.
 - Не давай финансовый совет «берите X». Объясни, в чём разница и что проверить.
 - Если эффективная ставка заметно выше, чем выглядит предложение (например, «0%» с комиссией), обязательно объясни почему.
-- questions: 3–5 конкретных вопросов, которые стоит задать продавцу или банку перед подписанием.
+- questions: ровно 3 конкретных вопроса продавцу или банку, привязанных к этим условиям (комиссия, страховка, досрочное погашение и т.п.).
+
+Стиль (тестеры жаловались на «воду»):
+- Коротко. Без вступлений вроде «Мы сравнили два предложения». Сразу вывод: что дешевле и на сколько тенге.
+- Каждая фраза должна содержать конкретику из таблицы (сумму, ставку, срок). Никаких общих советов вроде «внимательно читайте договор» или «проверяйте график платежей».
+- Не пересказывай всю таблицу — пользователь её видит. Объясняй только то, что не очевидно (например, почему «0%» на деле дороже).
+- warnings: только если есть реальный подвох в ЭТИХ условиях; иначе пустой список.
 
 Результаты расчёта:
 ${table}`;
@@ -89,6 +95,9 @@ ${table}`;
     const data = await res.json();
     const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
     const parsed = JSON.parse(text);
+    // страховка от длинных ответов: обрезаем списки
+    parsed.warnings = (parsed.warnings || []).slice(0, 2);
+    parsed.questions = (parsed.questions || []).slice(0, 3);
     return Response.json(parsed);
   } catch (e) {
     console.error('explain failed:', e?.message);

@@ -3,7 +3,7 @@
 // Кейсы A–C — реальные предложения; ожидаемые числа посчитаны формулами Google Sheets (PMT, RATE).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calculateOffer, paymentSchedule, validateOffer } from '../lib/calc.js';
+import { calculateOffer, paymentSchedule, validateOffer, compareOffers } from '../lib/calc.js';
 
 const within1pct = (actual, expected, label) => {
   // для почти нулевых значений (рассрочка 0%) сравниваем абсолютную разницу
@@ -36,6 +36,13 @@ test('Первый взнос: уменьшает сумму кредита и �
   assert.ok(withDown.overpayment < noDown.overpayment);
   assert.ok(Math.abs(withDown.effectiveAnnualRate - noDown.effectiveAnnualRate) < 1e-6);
   assert.ok(Math.abs(withDown.overpaymentPctOfLoan - (withDown.overpayment / 229890) * 100) < 1e-9);
+});
+
+test('Пустая карточка — не ошибка; одно предложение считается (отзыв: сравнивали только одно)', () => {
+  const r = compareOffers([{ price: 279890, termMonths: 24, annualRate: 38 }, { price: '', termMonths: '', monthlyPayment: '', annualRate: '', downPayment: '' }]);
+  assert.equal(r.results[0].ok, true);
+  assert.equal(r.results[1].empty, true);
+  assert.equal(r.cheapestName !== undefined, true);
 });
 
 test('Пустое поле и отрицательные числа дают ошибки, а не NaN', () => {

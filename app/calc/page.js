@@ -130,13 +130,22 @@ export default function CalcPage() {
       {result && (
         <>
           {result.results.map((r, i) =>
-            r.ok ? null : (
+            r.ok || r.empty ? null : (
               <div className="error" key={i}>
                 <b>{offers[i].name}:</b> {r.errors.join('; ')}
               </div>
             )
           )}
 
+          {validResults.length === 0 && result.results.every((r) => r.empty) && (
+            <div className="error">Заполните хотя бы одно предложение: цену, срок и платёж или ставку.</div>
+          )}
+          {validResults.length === 1 && (
+            <div className="hint">
+              💡 Вы посчитали одно предложение. Добавьте второе (например, рассрочку 0% или другой банк), чтобы увидеть, какое
+              выгоднее, — для этого калькулятор и сделан.
+            </div>
+          )}
           {validResults.length > 0 && (
             <section>
               <h2>Результат</h2>
@@ -204,7 +213,7 @@ export default function CalcPage() {
               {explain?.data && (
                 <div className="ai">
                   <div className="card"><h4>Главное</h4><p>{explain.data.summary}</p></div>
-                  {explain.data.offers?.map((o, i) => (
+                  {explain.data.offers?.length > 1 && explain.data.offers.map((o, i) => (
                     <div className="card" key={i}><h4>{o.name}</h4><p>{o.comment}</p></div>
                   ))}
                   {explain.data.warnings?.length > 0 && (
