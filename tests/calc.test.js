@@ -58,3 +58,33 @@ test('График платежей: долг гасится до нуля, су
   const principal = s.rows.reduce((a, r) => a + r.principal, 0);
   assert.ok(Math.abs(principal - 500000) < 0.01);
 });
+
+// Досрочное погашение (функция 3, из интервью этапа 3). Остаток долга сверяем с закрытой формулой
+// B_k = P·(1 − (1+r)^−(n−k)) / r — она не зависит от помесячного графика, поэтому проверка независимая.
+test('Досрочное погашение: остаток = формула, экономия = разница итогов', async () => {
+  const { earlyPayoff } = await import('../lib/calc.js');
+  const offer = { price: 279890, downPayment: 0, termMonths: 24, annualRate: 38 };
+  const full = calculateOffer(offer);
+  const r = 0.38 / 12, P = full.monthlyPayment, n = 24, k = 12;
+  const expectedBalance = (P * (1 - Math.pow(1 + r, -(n - k)))) / r;
+  const e = earlyPayoff(offer, k);
+  assert.equal(e.ok, true);
+  within1pct(e.remaining, expectedBalance, 'остаток долга после 12-го платежа');
+  within1pct(e.totalPaid, P * k + expectedBalance, 'итого при досрочке');
+  within1pct(e.savings, P * (n - k) - expectedBalance, 'экономия');
+  assert.ok(e.savings > 0);
+  // комиссия за досрочку уменьшает экономию ровно на свою сумму
+  assert.ok(Math.abs(earlyPayoff(offer, k, 5000).savings - (e.savings - 5000)) < 1e-6);
+  // рассрочка 0%: досрочка ничего не экономит
+  assert.ok(Math.abs(earlyPayoff({ price: 300000, termMonths: 12, annualRate: 0 }, 6).savings) < 0.01);
+  // неверный месяц — ошибка, а не NaN
+  assert.equal(earlyPayoff(offer, 24).ok, false);
+  assert.equal(earlyPayoff(offer, 0).ok, false);
+});
+
+test('Досрочное погашение: пример из питча этапа 3 (1 000 000 ₸, 12 мес, платёж 101 580, закрыть после 6-го)', async () => {
+  const { earlyPayoff } = await import('../lib/calc.js');
+  const e = earlyPayoff({ price: 1000000, termMonths: 12, monthlyPayment: 101580 }, 6);
+  within1pct(e.totalPaid, 1156384, 'итого');
+  within1pct(e.savings, 62576, 'экономия');
+});

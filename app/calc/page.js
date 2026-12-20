@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { compareOffers, paymentSchedule } from '../../lib/calc.js';
+import { compareOffers, paymentSchedule, earlyPayoff } from '../../lib/calc.js';
 
 const FEEDBACK_URL = process.env.NEXT_PUBLIC_FEEDBACK_URL || 'https://docs.google.com/forms/d/e/1FAIpQLSf6smsqD8pRU0O__mFfQUwlJvbp_ng3dkaS5f304fJLcYrEVw/viewform';
 
@@ -54,6 +54,8 @@ export default function CalcPage() {
   const [explain, setExplain] = useState(null); // {loading} | {error} | {data}
   const [lang, setLang] = useState('ru');
   const [scheduleIdx, setScheduleIdx] = useState(null);
+  const [payoffMonth, setPayoffMonth] = useState('');
+  const [payoffFee, setPayoffFee] = useState('');
 
   const update = (i, key, val) => setOffers((prev) => prev.map((o, k) => (k === i ? { ...o, [key]: val } : o)));
 
@@ -82,6 +84,11 @@ export default function CalcPage() {
 
   const validResults = result ? result.results.filter((r) => r.ok) : [];
   const schedule = scheduleIdx !== null ? paymentSchedule(toCalcInput(offers[scheduleIdx])) : null;
+  const toNum = (v) => (v === '' ? '' : Number(String(v).replace(/\s/g, '').replace(',', '.')));
+  const payoff =
+    scheduleIdx !== null && payoffMonth !== ''
+      ? earlyPayoff(toCalcInput(offers[scheduleIdx]), toNum(payoffMonth), toNum(payoffFee))
+      : null;
 
   return (
     <main className="container">
@@ -196,6 +203,31 @@ export default function CalcPage() {
                       ))}
                     </tbody>
                   </table>
+                </div>
+              )}
+
+              {schedule?.ok && (
+                <div className="card payoff">
+                  <h3>Досрочное погашение</h3>
+                  <p className="muted">Что будет, если внести несколько платежей, а потом сразу отдать весь остаток долга.</p>
+                  <div className="payoff-fields">
+                    <Field label="Закрыть после платежа №" value={payoffMonth} onChange={setPayoffMonth} placeholder="6" suffix="мес" />
+                    <Field label="Комиссия банка за досрочку (если есть)" value={payoffFee} onChange={setPayoffFee} placeholder="0" suffix="₸" />
+                  </div>
+                  {payoff && !payoff.ok && <div className="error">{payoff.errors.join('; ')}</div>}
+                  {payoff?.ok && (
+                    <table>
+                      <tbody>
+                        <tr><td>Остаток долга после {payoff.afterMonth}-го платежа</td><td>{money(payoff.remaining)}</td></tr>
+                        <tr><td>Итого заплатите при досрочке</td><td>{money(payoff.totalPaid)}</td></tr>
+                        <tr><td>Итого без досрочки</td><td>{money(payoff.fullTotalPaid)}</td></tr>
+                        <tr className="hl"><td>Экономия</td><td>{money(payoff.savings)}</td></tr>
+                      </tbody>
+                    </table>
+                  )}
+                  {payoff?.ok && Math.abs(payoff.savings) < 1 && (
+                    <p className="muted">При рассрочке 0% досрочное погашение не экономит деньги: процентов нет.</p>
+                  )}
                 </div>
               )}
 

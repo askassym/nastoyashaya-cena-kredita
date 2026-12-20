@@ -54,3 +54,8 @@ footer { margin-top: 40px; border-top: 1px solid #e3e6ea; padding-top: 16px; }
 .landing .lead { font-size: 19px; max-width: 640px; }
 .big { margin: 12px 0 24px; font-size: 18px; }
 .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+
+.payoff { margin-top: 14px; }
+.payoff h3 { margin-top: 0; }
+.payoff-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 600px) { .payoff-fields { grid-template-columns: 1fr; } }
